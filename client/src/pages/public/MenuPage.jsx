@@ -41,22 +41,22 @@ export function MenuPage() {
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchInput.trim()), 350);
+    const timer = setTimeout(() => {
+      const nextSearch = searchInput.trim();
+      setSearch(nextSearch);
+      setSearchParams(
+        (current) => {
+          if ((current.get('q') ?? '') === nextSearch) return current;
+          const params = new URLSearchParams(current);
+          if (nextSearch) params.set('q', nextSearch);
+          else params.delete('q');
+          return params;
+        },
+        { replace: true },
+      );
+    }, 350);
     return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  useEffect(() => {
-    setSearchParams(
-      (current) => {
-        if ((current.get('q') ?? '') === search) return current;
-        const params = new URLSearchParams(current);
-        if (search) params.set('q', search);
-        else params.delete('q');
-        return params;
-      },
-      { replace: true },
-    );
-  }, [search, setSearchParams]);
+  }, [searchInput, setSearchParams]);
 
   useEffect(() => {
     let active = true;
@@ -132,6 +132,7 @@ export function MenuPage() {
   function clearFilters() {
     setSearchInput('');
     setSearch('');
+    setPage(1);
     setSearchParams(new URLSearchParams(), { replace: true });
   }
 
@@ -163,10 +164,13 @@ export function MenuPage() {
     for (const item of items) {
       const key = item.category?.slug ?? 'other';
       const name = item.category?.name ?? 'Kitchen';
-      if (!groups.has(key)) groups.set(key, { key, name, items: [] });
+      const displayOrder = item.category?.displayOrder ?? Number.MAX_SAFE_INTEGER;
+      if (!groups.has(key)) groups.set(key, { key, name, displayOrder, items: [] });
       groups.get(key).items.push(item);
     }
-    return [...groups.values()];
+    return [...groups.values()].sort(
+      (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
+    );
   }, [items]);
 
   return (
@@ -182,8 +186,7 @@ export function MenuPage() {
                 {activeCategory?.name ?? (kind === 'drink' ? 'Drinks' : 'Kitchen & coffee')}
               </h1>
               <p className="mt-3 text-base leading-relaxed text-cocoa-600">
-                {activeCategory?.description ||
-                  'Browse by category or search the full menu. Some items are awaiting confirmation and cannot be ordered online yet.'}
+                {activeCategory?.description || 'Browse by category or search the full menu.'}
               </p>
             </div>
             <div className="flex w-full max-w-md items-center gap-2">
@@ -233,16 +236,18 @@ export function MenuPage() {
             Drinks
           </Chip>
           <span className="mx-1 h-5 w-px shrink-0 bg-cocoa-900/15" aria-hidden="true" />
-          {categories.map((entry) => (
-            <Chip
-              key={entry.id}
-              pressed={category === entry.slug}
-              onClick={() => setFilter(entry.slug, '')}
-              className="shrink-0"
-            >
-              {entry.name}
-            </Chip>
-          ))}
+          {categories
+            .filter((entry) => entry.itemCount > 0 || entry.slug === category)
+            .map((entry) => (
+              <Chip
+                key={entry.id}
+                pressed={category === entry.slug}
+                onClick={() => setFilter(entry.slug, '')}
+                className="shrink-0"
+              >
+                {entry.name}
+              </Chip>
+            ))}
           {category || kind || searchInput ? (
             <button
               type="button"
@@ -288,11 +293,19 @@ export function MenuPage() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={Search}
-            title="Nothing matched that search"
-            description="Try a different dish, category or search term."
+            title={
+              activeCategory && !search
+                ? `No ${activeCategory.name.toLowerCase()} available`
+                : 'Nothing matched that search'
+            }
+            description={
+              activeCategory && !search
+                ? 'This category is not available right now. Browse other parts of the menu while we update availability.'
+                : 'Try a different dish, category or search term.'
+            }
             action={
               <Button variant="secondary" onClick={clearFilters}>
-                Clear filters
+                {activeCategory && !search ? 'Browse all menu' : 'Clear filters'}
               </Button>
             }
             className="mt-6"
@@ -325,9 +338,8 @@ export function MenuPage() {
         <div className="mt-12 rounded-xl border border-cocoa-900/10 bg-cream-50 p-5 text-sm text-cocoa-600">
           <p className="font-semibold text-cocoa-900">A note on the menu</p>
           <p className="mt-1">
-            Menu names and prices come from the restaurant&apos;s printed menus. Items marked
-            “Awaiting confirmation” cannot be added to an online order yet. Descriptions, ingredients
-            and allergens are not published yet.
+            Menu names and prices come from the restaurant&apos;s printed menus. Descriptions,
+            ingredients and allergens are not published yet.
           </p>
           <Link to="/contact" className="mt-2 inline-block font-semibold text-ember-700 underline">
             Ask about a dish

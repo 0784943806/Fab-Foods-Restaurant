@@ -13,7 +13,7 @@ describe('verified typography', () => {
 
   it('uses Cardo for display and Inter for prices', () => {
     const config = read('../../tailwind.config.js');
-    const css = read('../styles/index.css');
+    const css = read('../styles/index.css').replaceAll('\r\n', '\n');
     expect(config).toContain("display: ['Cardo'");
     expect(config).not.toContain('Cormorant');
     expect(css).toContain('.customer-ui :is(h1, h2, h3, h4)');

@@ -15,6 +15,10 @@ import { getApiErrorMessage } from '../../lib/api.js';
 import { validateMenuItemSelection } from '../../lib/menuSelection.js';
 import { getMenuItem, getMenuItems } from '../../services/publicApi.js';
 
+function displayOptionName(option) {
+  return option.displayName || option.name;
+}
+
 function OptionRow({ type, name, checked, onChange, title, note, price }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-cocoa-900/10 bg-white p-3 transition-colors has-[:checked]:border-ember-500 has-[:checked]:bg-ember-500/5">
@@ -172,10 +176,21 @@ export function MenuItemPage() {
     const addonSelections = Object.entries(addons).flatMap(([groupName, options]) =>
       options.map((optionName) => ({ groupName, optionName })),
     );
+    const optionDisplayName = (groups, groupName, optionName) =>
+      displayOptionName(
+        (groups ?? [])
+          .find((group) => group.name === groupName)
+          ?.options.find((option) => option.name === optionName) ?? { name: optionName },
+      );
+
     const selectionSummary = [
       sizeLabel,
-      ...servingSelections.map((selection) => selection.optionName),
-      ...addonSelections.map((selection) => selection.optionName),
+      ...servingSelections.map((selection) =>
+        optionDisplayName(item.servingOptions, selection.groupName, selection.optionName),
+      ),
+      ...addonSelections.map((selection) =>
+        optionDisplayName(item.addonGroups, selection.groupName, selection.optionName),
+      ),
     ].filter(Boolean);
 
     addItem(item, {
@@ -339,7 +354,7 @@ export function MenuItemPage() {
                           onChange={(event) =>
                             toggleOption(group, option.name, event.target.checked)
                           }
-                          title={option.name}
+                          title={displayOptionName(option)}
                           note={option.priceDeltaNote}
                           price={option.priceDelta}
                         />
@@ -371,7 +386,7 @@ export function MenuItemPage() {
                           onChange={(event) =>
                             toggleAddon(group, option.name, event.target.checked)
                           }
-                          title={option.name}
+                          title={displayOptionName(option)}
                           price={option.price}
                         />
                       ))}

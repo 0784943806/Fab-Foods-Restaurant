@@ -32,6 +32,19 @@ services:
         value: disabled
       - key: EMAIL_DELIVERY_ENABLED
         value: "false"
+      # Set these explicitly in Render Dashboard before enabling Brevo email delivery.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: FAB FOODS
+      - key: ORDER_NOTIFICATION_EMAIL
+        sync: false
+      - key: PUBLIC_BASE_URL
+        value: https://fab-foods-restaurant-web.onrender.com
+      - key: EMAIL_LOGO_URL
+        sync: false
 
   - type: web
     name: fab-foods-restaurant-web

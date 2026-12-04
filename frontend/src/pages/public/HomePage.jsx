@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Coffee, CookingPot, MapPin, UtensilsCrossed, CalendarDays } from 'lucide-react';
 
@@ -43,19 +43,31 @@ const SERVICES = [
   },
 ];
 const HERO_CATEGORIES = [
-  { label: "Dishes",  thumb: "/images/cat-dishes.jpg",  plate:  FOOD_HERO_IMAGE},
-  { label: "Dessert", thumb: "/images/cat-dessert.jpg", plate:  COFFEE_IMAGE },
-  { label: "Drinks",  thumb: "/images/cat-drinks.jpg",  plate: "/images/plate-drinks.jpg" },
-  { label: "Platter", thumb: "/images/cat-platter.jpg", plate: "/images/plate-platter.jpg" },
-  { label: "Snacks",  thumb: "/images/cat-snacks.jpg",  plate: "/images/plate-snacks.jpg" },
-]
+  { label: "Dishes",  thumb: "/images/menu/whole-grilled-chicken.webp", plate: "/images/menu/whole-grilled-chicken.webp" },
+  { label: "Dessert", thumb: "/images/menu/cake-of-the-day.webp", plate: "/images/menu/cake-of-the-day.webp" },
+  { label: "Drinks",  thumb: "/images/menu/cafe-latte.webp", plate: "/images/menu/cafe-latte.webp" },
+  { label: "Platter", thumb: "/images/menu/fabfood-sandwich-pizza.webp", plate: "/images/menu/fabfood-sandwich-pizza.webp" },
+  { label: "Snacks",  thumb: "/images/menu/french-fries.webp", plate: "/images/menu/french-fries.webp" },
+];
 
 export function HomePage() {
   const [meta, setMeta] = useState(null);
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [active, setActive] = useState(HERO_CATEGORIES[0])
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroFading, setHeroFading] = useState(false);
+  const heroFadeTimeout = useRef(null);
+  const active = HERO_CATEGORIES[heroIndex];
+
+  function selectHeroCategory(index) {
+    if (heroFadeTimeout.current) {
+      clearTimeout(heroFadeTimeout.current);
+      heroFadeTimeout.current = null;
+    }
+    setHeroFading(false);
+    setHeroIndex(index % HERO_CATEGORIES.length);
+  }
 
   usePageMeta({
     title: 'Restaurant & coffee house in Kigali',
@@ -83,6 +95,29 @@ export function HomePage() {
     };
   }, []);
 
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const interval = setInterval(() => {
+      if (heroFadeTimeout.current) clearTimeout(heroFadeTimeout.current);
+      setHeroFading(true);
+      heroFadeTimeout.current = setTimeout(() => {
+        setHeroIndex((prev) => (prev + 1) % HERO_CATEGORIES.length);
+        setHeroFading(false);
+        heroFadeTimeout.current = null;
+      }, 1000);
+    }, 6000);
+
+    return () => {
+      clearInterval(interval);
+      if (heroFadeTimeout.current) {
+        clearTimeout(heroFadeTimeout.current);
+        heroFadeTimeout.current = null;
+      }
+    };
+  }, []);
+
   const foodCategories = (meta?.categories ?? []).filter((category) => category.kind !== 'drink');
   const drinkCategories = (meta?.categories ?? []).filter((category) => category.kind === 'drink');
   const categoryHighlights = [...foodCategories.slice(0, 4), ...drinkCategories.slice(0, 2)];
@@ -100,10 +135,10 @@ export function HomePage() {
             A restaurant and coffee house in Kigali. Explore the menu, request a table, or place a pickup order.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button asChild variant="honey" size="lg">
+            <Button asChild variant="honey" size="lg" className="text-white">
               <Link to="/menu">Order now <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </Button>
-            <Button asChild variant="honeyOutline" size="lg">
+            <Button asChild variant="honeyOutline" size="lg" className="text-white">
               <Link to="/reservations"><CalendarDays className="h-4 w-4" aria-hidden="true" /> Request a table</Link>
             </Button>
           </div>
@@ -118,12 +153,11 @@ export function HomePage() {
             <span aria-hidden className="absolute -inset-[3%] rounded-full border border-cocoa-950/10" />
 
             <img
-              key={active.label}
               src={active.plate}
               alt={`${active.label} plate`}
               {...HIGH_PRIORITY_IMAGE_PROPS}
               decoding="async"
-              className="relative size-full rounded-full object-cover shadow-[0_35px_60px_-25px_rgba(70,45,10,0.45)]"
+              className={`relative size-full rounded-full object-cover shadow-[0_35px_60px_-25px_rgba(70,45,10,0.45)] transition-opacity duration-1000 ${heroFading ? 'opacity-0' : 'opacity-100'}`}
             />
 
             {/* optional floating garnish: transparent PNG */}
@@ -131,19 +165,19 @@ export function HomePage() {
           </div>
 
           <ul className="mt-10 flex gap-3 overflow-x-auto pb-2 lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:flex-col lg:overflow-visible">
-            {HERO_CATEGORIES.map((c) => {
+            {HERO_CATEGORIES.map((c, index) => {
               const on = c.label === active.label
               return (
                 <li key={c.label}>
                   <button
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setActive(c)}
+                    onClick={() => selectHeroCategory(index)}
                     className={`flex w-40 items-center gap-3 rounded-full border p-1.5 pr-5 text-sm font-medium transition ${
                       on ? "border-cocoa-950/10 bg-white shadow-sm" : "border-transparent hover:bg-white/70"
                     }`}
                   >
-                    <img src={c.thumb} alt="" className="size-10 rounded-full object-cover" />
+                    <img src={c.thumb} alt={`${c.label} category`} className="size-10 rounded-full object-cover" />
                     {c.label}
                   </button>
                 </li>

@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { ChevronRight, RefreshCw } from 'lucide-react';
-import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
-import EmptyState from '../../components/ui/EmptyState.jsx';
 import Field from '../../components/ui/Field.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Select from '../../components/ui/Select.jsx';
@@ -12,33 +10,12 @@ import { useToast } from '../../contexts/ToastContext.jsx';
 import { formatRwf } from '../../lib/format.js';
 import { getApiErrorMessage } from '../../lib/api.js';
 import { can, PERMISSIONS } from '../../lib/permissions.js';
+import { getAdminOrder, getAdminOrders, updateAdminOrderPayment, updateAdminOrderStatus } from '../../services/adminApi.js';
 import {
-  getAdminOrder,
-  getAdminOrders,
-  updateAdminOrderPayment,
-  updateAdminOrderStatus,
-} from '../../services/adminApi.js';
+  AdminCard, AdminEmptyState, AdminFilterBar, AdminPageHeader, AdminStatusBadge,
+} from '../../components/admin/ui/index.js';
 
-const STATUS_VARIANT = {
-  pending_payment: 'warning',
-  confirmed: 'info',
-  preparing: 'info',
-  ready: 'success',
-  out_for_delivery: 'success',
-  completed: 'success',
-  cancelled: 'danger',
-};
-
-const STATUSES = [
-  'pending_payment',
-  'confirmed',
-  'preparing',
-  'ready',
-  'out_for_delivery',
-  'completed',
-  'cancelled',
-];
-
+const STATUSES = ['pending_payment', 'confirmed', 'preparing', 'ready', 'out_for_delivery', 'completed', 'cancelled'];
 const NEXT_STATUSES = {
   pending_payment: ['confirmed', 'cancelled'],
   confirmed: ['preparing', 'cancelled'],
@@ -48,13 +25,7 @@ const NEXT_STATUSES = {
   completed: [],
   cancelled: [],
 };
-
-const PAYMENT_LABELS = {
-  mobile_money: 'Mobile money',
-  bank_card: 'Bank card',
-  pay_at_restaurant: 'Pay at the restaurant',
-  cash_on_delivery: 'Cash on delivery',
-};
+const PAYMENT_LABELS = { mobile_money: 'Mobile money', bank_card: 'Bank card', pay_at_restaurant: 'Pay at the restaurant', cash_on_delivery: 'Cash on delivery' };
 
 export function AdminOrders() {
   const { user } = useAuth();
@@ -84,9 +55,7 @@ export function AdminOrders() {
     }
   }
 
-  useEffect(() => {
-    loadOrders(status);
-  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadOrders(status); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function openOrder(id) {
     setDetailLoading(true);
@@ -107,10 +76,7 @@ export function AdminOrders() {
     setBusy('status');
     setError('');
     try {
-      const order = await updateAdminOrderStatus(selected.order.id, {
-        status: nextStatus,
-        note,
-      });
+      const order = await updateAdminOrderStatus(selected.order.id, { status: nextStatus, note });
       setSelected((current) => ({ ...current, order }));
       setOrders((current) => current.map((entry) => (entry.id === order.id ? order : entry)));
       setNote('');
@@ -127,10 +93,7 @@ export function AdminOrders() {
     setBusy('payment');
     setError('');
     try {
-      const order = await updateAdminOrderPayment(selected.order.id, {
-        paymentStatus,
-        note,
-      });
+      const order = await updateAdminOrderPayment(selected.order.id, { paymentStatus, note });
       setSelected((current) => ({ ...current, order }));
       setOrders((current) => current.map((entry) => (entry.id === order.id ? order : entry)));
       setNote('');
@@ -144,159 +107,101 @@ export function AdminOrders() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl font-semibold text-cocoa-950">Orders</h2>
-          <p className="mt-1 text-sm text-cocoa-600">
-            Review new orders, update status and record offline payments.
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
-          <Field label="Status" className="w-44">
-            <Select value={status} onChange={(event) => setStatus(event.target.value)}>
-              <option value="">All orders</option>
-              {STATUSES.map((entry) => (
-                <option key={entry} value={entry}>
-                  {entry.replaceAll('_', ' ')}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Button variant="secondary" onClick={() => loadOrders()}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Refresh
+      <AdminPageHeader
+        title="Orders"
+        description="Review new orders, update status, and record offline payments."
+        actions={
+          <Button variant="secondary" className="!rounded-xl !border-admin-border !bg-white !text-admin-text hover:!bg-admin-muted" onClick={() => loadOrders()}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {error ? (
-        <p role="alert" className="rounded-lg bg-danger/5 p-3 text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
+      {error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div> : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
-        <div className="space-y-3">
-          {loading ? (
-            <>
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-            </>
-          ) : orders.length === 0 ? (
-            <EmptyState
-              icon={ChevronRight}
-              title="No orders found"
-              description="New website orders will appear here."
-            />
-          ) : (
-            orders.map((order) => (
-              <button
-                key={order.id}
-                type="button"
-                onClick={() => openOrder(order.id)}
-                className={`block w-full rounded-xl border bg-white p-4 text-left transition-colors hover:border-ember-500/40 ${
-                  selected?.order.id === order.id
-                    ? 'border-ember-500 ring-1 ring-ember-500/30'
-                    : 'border-cocoa-900/10'
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-cocoa-950">{order.orderNumber}</p>
-                    <p className="mt-1 text-xs text-cocoa-500">
-                      {order.customer.name} · {order.customer.phone}
-                    </p>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <AdminCard>
+          <AdminFilterBar className="mb-4">
+            <Field label="Status" className="w-full sm:w-52">
+              <Select value={status} onChange={(event) => setStatus(event.target.value)} className="!rounded-xl !border-admin-border focus:!border-admin-accent focus:!ring-admin-accentRing">
+                <option value="">All orders</option>
+                {STATUSES.map((entry) => <option key={entry} value={entry}>{entry.replaceAll('_', ' ')}</option>)}
+              </Select>
+            </Field>
+          </AdminFilterBar>
+
+          <div className="space-y-3">
+            {loading ? (
+              <><Skeleton className="!rounded-xl h-24" /><Skeleton className="!rounded-xl h-24" /><Skeleton className="!rounded-xl h-24" /></>
+            ) : orders.length === 0 ? (
+              <AdminEmptyState icon={ChevronRight} title="No orders found" description="New website orders will appear here." />
+            ) : (
+              orders.map((order) => (
+                <button
+                  key={order.id}
+                  type="button"
+                  onClick={() => openOrder(order.id)}
+                  className={`block w-full rounded-2xl border bg-white p-4 text-left transition-colors hover:border-admin-accent/40 hover:bg-admin-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent ${
+                    selected?.order.id === order.id ? 'border-admin-accent ring-1 ring-admin-accent/20' : 'border-admin-border'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-admin-text">{order.orderNumber}</p>
+                      <p className="mt-1 text-xs text-admin-subtle">{order.customer.name} • {order.customer.phone}</p>
+                    </div>
+                    <AdminStatusBadge status={order.status} label={order.statusLabel} />
                   </div>
-                  <Badge variant={STATUS_VARIANT[order.status] ?? 'neutral'} dot>
-                    {order.statusLabel}
-                  </Badge>
-                </div>
-                <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-cocoa-900/10 pt-2 text-xs text-cocoa-500">
-                  <span>
-                    {order.items.reduce((total, line) => total + line.quantity, 0)} items ·{' '}
-                    {order.fulfillmentType}
-                  </span>
-                  <span className="font-semibold text-cocoa-800">{formatRwf(order.total)}</span>
-                </div>
-              </button>
-            ))
-          )}
-        </div>
+                  <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-admin-border pt-3 text-xs text-admin-subtle">
+                    <span>{order.items.reduce((total, line) => total + line.quantity, 0)} items • {order.fulfillmentType}</span>
+                    <span className="font-semibold text-admin-text">{formatRwf(order.total)}</span>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </AdminCard>
 
-        <aside className="h-fit rounded-2xl border border-cocoa-900/10 bg-white p-5 xl:sticky xl:top-6">
+        <AdminCard className="h-fit xl:sticky xl:top-6">
           {detailLoading ? (
-            <Skeleton className="h-80" />
+            <Skeleton className="!rounded-xl h-80" />
           ) : !selected ? (
-            <p className="text-sm text-cocoa-600">Select an order to review and update it.</p>
+            <p className="text-sm text-admin-subtle">Select an order to review and update it.</p>
           ) : (
             <div>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-xl font-semibold text-cocoa-950">
-                    {selected.order.orderNumber}
-                  </h3>
-                  <p className="text-xs text-cocoa-500">
-                    {selected.order.customer.name} · {selected.order.customer.email}
-                  </p>
+                  <h3 className="text-xl font-semibold tracking-tight text-admin-text">{selected.order.orderNumber}</h3>
+                  <p className="text-xs text-admin-subtle">{selected.order.customer.name} • {selected.order.customer.email}</p>
                 </div>
-                <Badge variant={STATUS_VARIANT[selected.order.status] ?? 'neutral'} dot>
-                  {selected.order.statusLabel}
-                </Badge>
+                <AdminStatusBadge status={selected.order.status} label={selected.order.statusLabel} />
               </div>
 
-              <ul className="mt-4 divide-y divide-cocoa-900/10 text-sm">
+              <ul className="mt-4 divide-y divide-admin-border text-sm">
                 {selected.order.items.map((line) => (
-                  <li
-                    key={`${line.slug}-${line.selectionSummary.join('-')}`}
-                    className="flex justify-between gap-2 py-2"
-                  >
+                  <li key={`${line.slug}-${line.selectionSummary.join('-')}`} className="flex justify-between gap-2 py-2.5">
                     <span>
                       {line.quantity} × {line.name}
-                      {line.selectionSummary.length ? (
-                        <span className="block text-xs text-cocoa-500">
-                          {line.selectionSummary.join(' · ')}
-                        </span>
-                      ) : null}
+                      {line.selectionSummary.length ? <span className="block text-xs text-admin-subtle">{line.selectionSummary.join(' • ')}</span> : null}
                     </span>
-                    <span className="shrink-0 tabular-nums">{formatRwf(line.lineTotal)}</span>
+                    <span className="shrink-0 tabular-nums text-admin-text">{formatRwf(line.lineTotal)}</span>
                   </li>
                 ))}
               </ul>
 
-              <dl className="mt-3 space-y-1 border-t border-cocoa-900/10 pt-3 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-cocoa-600">Total</dt>
-                  <dd className="font-semibold tabular-nums">{formatRwf(selected.order.total)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-cocoa-600">Payment</dt>
-                  <dd className="capitalize">
-                    {selected.order.paymentStatus.replaceAll('_', ' ')}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-cocoa-600">Method</dt>
-                  <dd>
-                    {PAYMENT_LABELS[selected.order.paymentMethod] ?? selected.order.paymentMethod}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-cocoa-600">Fulfilment</dt>
-                  <dd className="capitalize">{selected.order.fulfillmentType}</dd>
-                </div>
+              <dl className="mt-3 space-y-1.5 border-t border-admin-border pt-3 text-sm">
+                <div className="flex justify-between"><dt className="text-admin-subtle">Total</dt><dd className="font-semibold tabular-nums text-admin-text">{formatRwf(selected.order.total)}</dd></div>
+                <div className="flex justify-between"><dt className="text-admin-subtle">Payment</dt><dd className="capitalize text-admin-text">{selected.order.paymentStatus.replaceAll('_', ' ')}</dd></div>
+                <div className="flex justify-between"><dt className="text-admin-subtle">Method</dt><dd className="text-admin-text">{PAYMENT_LABELS[selected.order.paymentMethod] ?? selected.order.paymentMethod}</dd></div>
+                <div className="flex justify-between"><dt className="text-admin-subtle">Fulfilment</dt><dd className="capitalize text-admin-text">{selected.order.fulfillmentType}</dd></div>
               </dl>
 
-              {selected.order.notes ? (
-                <p className="mt-3 rounded-lg bg-cream-50 p-3 text-xs text-cocoa-600">
-                  Note: {selected.order.notes}
-                </p>
-              ) : null}
+              {selected.order.notes ? <p className="mt-3 rounded-xl bg-admin-muted/60 p-3 text-xs text-admin-subtle">Note: {selected.order.notes}</p> : null}
 
               {canChangeStatus || canUpdatePayment ? (
                 <div className="mt-4">
                   <Field label="Staff note" hint="Saved with the next status or payment change.">
-                    <Input value={note} onChange={(event) => setNote(event.target.value)} />
+                    <Input value={note} onChange={(event) => setNote(event.target.value)} className="!rounded-xl !border-admin-border focus:!border-admin-accent focus:!ring-admin-accentRing" />
                   </Field>
                 </div>
               ) : null}
@@ -304,69 +209,39 @@ export function AdminOrders() {
               {canChangeStatus ? (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {(NEXT_STATUSES[selected.order.status] ?? []).map((nextStatus) => (
-                    <Button
-                      key={nextStatus}
-                      size="sm"
-                      variant={nextStatus === 'cancelled' ? 'danger' : 'secondary'}
-                      onClick={() => changeStatus(nextStatus)}
-                      loading={busy === 'status'}
-                    >
+                    <Button key={nextStatus} size="sm" variant={nextStatus === 'cancelled' ? 'danger' : 'secondary'}
+                      className={nextStatus === 'cancelled' ? '!rounded-lg' : '!rounded-lg !border-admin-border !bg-white !text-admin-text hover:!bg-admin-muted'}
+                      onClick={() => changeStatus(nextStatus)} loading={busy === 'status'}>
                       Mark {nextStatus.replaceAll('_', ' ')}
                     </Button>
                   ))}
-                  {(NEXT_STATUSES[selected.order.status] ?? []).length === 0 ? (
-                    <p className="text-xs text-cocoa-500">
-                      No further status changes are available.
-                    </p>
-                  ) : null}
+                  {(NEXT_STATUSES[selected.order.status] ?? []).length === 0 ? <p className="text-xs text-admin-subtle">No further status changes are available.</p> : null}
                 </div>
               ) : null}
 
-              {canUpdatePayment &&
-              !['mobile_money', 'bank_card'].includes(selected.order.paymentMethod) &&
-              selected.order.paymentStatus !== 'paid' ? (
-                <div className="mt-4 border-t border-cocoa-900/10 pt-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cocoa-500">
-                    Offline payment
-                  </p>
+              {canUpdatePayment && !['mobile_money', 'bank_card'].includes(selected.order.paymentMethod) && selected.order.paymentStatus !== 'paid' ? (
+                <div className="mt-4 border-t border-admin-border pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-admin-subtle">Offline payment</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => changePayment('paid')}
-                      loading={busy === 'payment'}
-                    >
-                      Mark paid
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => changePayment('pending')}
-                      loading={busy === 'payment'}
-                    >
-                      Mark pending
-                    </Button>
+                    <Button size="sm" className="!rounded-lg !bg-admin-accent !text-white hover:!bg-admin-accentDark !shadow-none" onClick={() => changePayment('paid')} loading={busy === 'payment'}>Mark paid</Button>
+                    <Button size="sm" variant="secondary" className="!rounded-lg !border-admin-border !bg-white !text-admin-text hover:!bg-admin-muted" onClick={() => changePayment('pending')} loading={busy === 'payment'}>Mark pending</Button>
                   </div>
                 </div>
               ) : null}
 
               {selected.payments?.length ? (
-                <div className="mt-4 border-t border-cocoa-900/10 pt-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cocoa-500">
-                    Provider transactions
-                  </p>
-                  <ul className="mt-2 space-y-2 text-xs text-cocoa-600">
+                <div className="mt-4 border-t border-admin-border pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-admin-subtle">Provider transactions</p>
+                  <ul className="mt-2 space-y-2 text-xs text-admin-subtle">
                     {selected.payments.map((payment) => (
-                      <li key={payment.id} className="rounded-lg bg-cream-50 p-2">
-                        {payment.provider} · {payment.status} ·{' '}
-                        {payment.providerReference || 'no reference'}
-                      </li>
+                      <li key={payment.id} className="rounded-lg bg-admin-muted/60 p-2">{payment.provider} • {payment.status} • {payment.providerReference || 'no reference'}</li>
                     ))}
                   </ul>
                 </div>
               ) : null}
             </div>
           )}
-        </aside>
+        </AdminCard>
       </div>
     </div>
   );

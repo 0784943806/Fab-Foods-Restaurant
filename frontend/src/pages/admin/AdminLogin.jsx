@@ -1,10 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { STAFF_ROLES } from '../../lib/roles.js';
-import { Field } from '../../components/ui/Field.jsx';
-import Input from '../../components/ui/Input.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { FullPageSpinner } from '../../components/ui/Spinner.jsx';
 import BrandLogo from '../../components/layout/BrandLogo.jsx';
@@ -20,7 +18,7 @@ export function AdminLogin() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-dvh bg-cream-100">
+      <div className="admin-ui min-h-dvh bg-admin-bg">
         <FullPageSpinner label="Checking your session" />
       </div>
     );
@@ -36,12 +34,10 @@ export function AdminLogin() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
-
     if (!email.trim() || !password) {
       setError('Enter your email and password.');
       return;
     }
-
     setLoading(true);
     try {
       await login(email.trim(), password);
@@ -54,90 +50,83 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="grid min-h-dvh bg-cream-100 lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="relative hidden overflow-hidden bg-cocoa-950 p-10 text-cream-50 lg:flex lg:flex-col lg:justify-between">
-        <div
-          className="absolute -left-16 bottom-10 h-64 w-64 rounded-full bg-ember-500/20 blur-3xl"
-          aria-hidden="true"
-        />
-        <Link to="/" className="relative inline-flex" aria-label="FAB FOODS home">
-          <BrandLogo onDark compact />
+    <div className="admin-ui grid min-h-dvh bg-admin-bg lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+      <div className="hidden flex-col justify-between border-r border-admin-border bg-white p-10 lg:flex">
+        <Link to="/" className="inline-flex w-fit rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent" aria-label="FAB FOODS home">
+          <BrandLogo />
         </Link>
-        <div className="relative">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-cream-100/50">
-            FAB FOODS staff
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-admin-accent">Staff operations</p>
+          <h1 className="mt-5 max-w-lg text-4xl font-semibold leading-tight tracking-tight text-admin-text">
+            Manage orders, reservations, menu, and daily operations.
+          </h1>
+          <p className="mt-4 max-w-md text-sm leading-6 text-admin-subtle">
+            Sign in with your staff account. Staff access is created by an administrator; there is no public sign-up.
           </p>
-          <p className="mt-6 max-w-sm font-display text-4xl font-semibold leading-tight">
-            Manage orders, tables and the menu.
-          </p>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-100/60">
-            Staff accounts are created by an administrator. There is no public sign-up.
-          </p>
+          <div className="mt-8 grid max-w-md gap-3 text-sm text-admin-subtle">
+            <div className="rounded-2xl border border-admin-border bg-admin-muted/50 p-4">Real-time operational overview and order management.</div>
+            <div className="rounded-2xl border border-admin-border bg-admin-muted/50 p-4">Role-based access with protected admin actions.</div>
+          </div>
         </div>
-        <p className="relative text-xs text-cream-100/40">FAB FOODS · Kigali</p>
+        <p className="text-xs text-admin-faint">FAB FOODS • Kigali</p>
       </div>
 
-      <div className="flex items-center justify-center px-4 py-12 sm:px-8">
+      <div className="flex items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-md">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded text-sm font-medium text-cocoa-600 hover:text-cocoa-950"
-          >
+          <Link to="/" className="inline-flex items-center gap-2 rounded text-sm font-medium text-admin-subtle hover:text-admin-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to site
           </Link>
 
-          <div className="mt-8 rounded-3xl border border-cocoa-900/10 bg-cream-50 p-6 shadow-soft sm:p-8">
-            <BrandLogo className="mb-5" compact />
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream-200 text-cocoa-700">
+          <div className="mt-6 admin-card p-6 sm:p-8">
+            <div className="lg:hidden mb-6"><BrandLogo compact /></div>
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-admin-accentSoft text-admin-accent">
               <LockKeyhole className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h1 className="mt-5 font-display text-display-sm font-semibold text-cocoa-950">
-              Staff sign in
-            </h1>
-            <p className="mt-2 text-sm text-cocoa-600">
-              Sign in with your staff account.
-            </p>
+            <h2 className="mt-5 text-2xl font-semibold tracking-tight text-admin-text">Staff sign in</h2>
+            <p className="mt-2 text-sm text-admin-subtle">Use your assigned staff email and password.</p>
 
             {error ? (
-              <div
-                role="alert"
-                className="mt-5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-medium text-danger"
-              >
+              <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
                 {error}
               </div>
             ) : null}
 
             <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
-              <Field label="Email" id="admin-email" required>
-                <Input
+              <div className="space-y-1.5">
+                <label htmlFor="admin-email" className="admin-label">Email <span className="text-red-500">*</span></label>
+                <input
+                  id="admin-email"
                   type="email"
                   name="email"
                   autoComplete="username"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="you@example.com"
+                  className="admin-input"
+                  required
                 />
-              </Field>
-
-              <Field label="Password" id="admin-password" required>
-                <Input
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="admin-password" className="admin-label">Password <span className="text-red-500">*</span></label>
+                <input
+                  id="admin-password"
                   type="password"
                   name="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
+                  className="admin-input"
+                  required
                 />
-              </Field>
-
-              <Button type="submit" className="w-full" loading={loading}>
+              </div>
+              <Button type="submit" className="!h-11 !w-full !rounded-xl !bg-admin-accent !text-white hover:!bg-admin-accentDark !shadow-none" loading={loading}>
                 Sign in
                 {loading ? null : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
               </Button>
             </form>
-
-            <p className="mt-6 text-xs leading-relaxed text-cocoa-500">
-              Staff access only. Contact your administrator for an account.
+            <p className="mt-6 text-xs leading-5 text-admin-faint">
+              Staff access only. Contact your administrator if you need an account.
             </p>
           </div>
         </div>

@@ -1,6 +1,5 @@
 ﻿import dns from 'node:dns';
 import process from 'node:process';
-import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { pathToFileURL } from 'node:url';
 import bcrypt from 'bcrypt';
@@ -83,13 +82,18 @@ async function promptForPassword() {
 
 async function findTargetAdmin() {
   const currentEmail = emailSchema.parse(TARGET_CURRENT_EMAIL);
-  const admins = await User.find({ role: ROLES.ADMIN, status: USER_STATUS.ACTIVE, email: currentEmail }).select('_id name email role status mustChangePassword');
-  return { currentEmail, admins };
+  const admins = await User.find({
+    role: ROLES.ADMIN,
+    status: USER_STATUS.ACTIVE,
+    email: currentEmail,
+  }).select('_id name email role status mustChangePassword');
+
+  return admins;
 }
 
 async function preflight() {
   await connectToDatabase();
-  const { currentEmail, admins } = await findTargetAdmin();
+const admins = await findTargetAdmin();
   const newEmail = emailSchema.parse(TARGET_NEW_EMAIL);
   const collision = await User.findOne({ email: newEmail }).select('_id email role status');
 

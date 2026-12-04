@@ -60,4 +60,34 @@
     background-image: radial-gradient(rgba(33, 24, 17, 0.06) 1px, transparent 1px);
     background-size: 18px 18px;
   }
+
+  .admin-ui {
+    @apply bg-admin-bg font-sans text-admin-text antialiased;
+  }
+
+  .admin-card {
+    @apply rounded-[20px] border border-admin-border bg-admin-surface shadow-[0_1px_2px_rgba(24,24,27,0.03)];
+  }
+
+  .admin-input {
+    @apply h-11 w-full rounded-xl border border-admin-border bg-white px-4 text-sm text-admin-text placeholder:text-admin-faint transition-colors;
+    @apply focus:border-admin-accent focus:outline-none focus:ring-4 focus:ring-admin-accentRing disabled:cursor-not-allowed disabled:bg-admin-muted disabled:text-admin-subtle;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-label {
+    @apply block text-sm font-medium text-admin-text;
+  }
+
+  .admin-hint {
+    @apply text-xs text-admin-subtle;
+  }
 }

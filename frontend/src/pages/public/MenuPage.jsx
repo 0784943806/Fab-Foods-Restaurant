@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Select from '../../components/ui/Select.jsx';
@@ -26,6 +26,9 @@ export function MenuPage() {
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery);
   const [categories, setCategories] = useState([]);
+  const navRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const [items, setItems] = useState([]);
   const [listMeta, setListMeta] = useState(null);
   const [page, setPage] = useState(1);
@@ -102,6 +105,23 @@ export function MenuPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const update = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = el;
+      setCanScrollLeft(scrollLeft > 0);
+      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 1);
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [categories, navRef]);
 
   function setFilter(nextCategory, nextKind) {
     setSearchParams(
@@ -221,8 +241,12 @@ export function MenuPage() {
       </section>
 
       <div className="sticky top-[72px] z-20 border-b border-cocoa-900/10 bg-cream-100/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1240px] items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:px-12">
-          <span className="mr-1 hidden items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-cocoa-500 sm:flex">
+        <div className="mx-auto max-w-[1240px] relative px-5 sm:px-8 lg:px-12">
+          <div
+            ref={navRef}
+            className="flex items-center gap-2 overflow-x-auto scrollbar-hide pl-9 pr-9 py-3"
+          >
+          <span className="mr-1 hidden items-center gap-1.5 text-xs font-medium tracking-tight text-cocoa-500 sm:flex">
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             Filter
           </span>
@@ -258,6 +282,29 @@ export function MenuPage() {
               Clear
             </button>
           ) : null}
+          {canScrollLeft && (
+            <button
+              type="button"
+              onClick={() => navRef.current?.scrollBy({ left: -220, behavior: 'smooth' })}
+              disabled={!canScrollLeft}
+              aria-label="Scroll categories left"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-cocoa-900/20 bg-white/90 text-cocoa-900 shadow-sm hover:bg-white active:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400 focus-visible:ring-offset-2 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          {canScrollRight && (
+            <button
+              type="button"
+              onClick={() => navRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}
+              disabled={!canScrollRight}
+              aria-label="Scroll categories right"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-cocoa-900/20 bg-white/90 text-cocoa-900 shadow-sm hover:bg-white active:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400 focus-visible:ring-offset-2 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          </div>
         </div>
       </div>
 

@@ -1,235 +1,212 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
+  ArrowUpRight,
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
-  Mail,
-  ScrollText,
-  Settings,
-  ShieldCheck,
-  Users,
+  ShoppingBag,
   UtensilsCrossed,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
-import { api } from '../../lib/api.js';
+import { api, getApiErrorMessage } from '../../lib/api.js';
 import { can, PERMISSIONS } from '../../lib/permissions.js';
 import { formatRwf } from '../../lib/format.js';
-import Badge from '../../components/ui/Badge.jsx';
-import Card, { CardDescription, CardHeader, CardTitle } from '../../components/ui/Card.jsx';
+import {
+  AdminCard,
+  AdminCardDescription,
+  AdminCardHeader,
+  AdminCardTitle,
+  AdminEmptyState,
+  AdminPageHeader,
+  AdminSectionHeader,
+  AdminStatCard,
+  AdminTable,
+  AdminTableWrap,
+  AdminTbody,
+  AdminTd,
+  AdminTh,
+  AdminThead,
+} from '../../components/admin/ui/index.js';
 
-const SECTIONS = [
-  {
-    to: '/admin/orders',
-    icon: ClipboardList,
-    title: 'Orders',
-    copy: 'Review new orders, update status and record offline payments.',
-    permission: PERMISSIONS.ORDERS_VIEW,
-  },
-  {
-    to: '/admin/reservations',
-    icon: CalendarDays,
-    title: 'Reservations',
-    copy: 'Approve or decline table requests.',
-    permission: PERMISSIONS.RESERVATIONS_VIEW,
-  },
-  {
-    to: '/admin/menu-review',
-    icon: ClipboardCheck,
-    title: 'Menu review',
-    copy: 'Review source issues and publish verified items.',
-    permission: PERMISSIONS.MENU_VIEW,
-  },
-  {
-    to: '/admin/staff',
-    icon: Users,
-    title: 'Staff',
-    copy: 'Create staff accounts and manage roles.',
-    permission: PERMISSIONS.STAFF_VIEW,
-  },
-  {
-    to: '/admin/emails',
-    icon: Mail,
-    title: 'Email outbox',
-    copy: 'Review queued emails and retry failed deliveries.',
-    permission: PERMISSIONS.EMAILS_VIEW,
-  },
-  {
-    to: '/admin/audit',
-    icon: ScrollText,
-    title: 'Audit log',
-    copy: 'Review administrative actions.',
-    permission: PERMISSIONS.AUDIT_VIEW,
-  },
-  {
-    to: '/admin/settings',
-    icon: Settings,
-    title: 'Business settings',
-    copy: 'Manage contact details, hours, delivery, payments and verification.',
-    permission: PERMISSIONS.SETTINGS_VIEW,
-  },
-];
 
-const STAT_CARDS = [
-  { key: 'activeOrders', label: 'Active orders' },
-  { key: 'ordersToday', label: 'Orders today' },
-  { key: 'pendingReservations', label: 'Pending tables' },
-  { key: 'publishedMenuItems', label: 'Published items' },
-  { key: 'menuItemsAwaitingReview', label: 'Awaiting review' },
-];
 
 export function AdminHome() {
   const { user } = useAuth();
-  const [apiStatus, setApiStatus] = useState('checking');
   const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const canViewStats = can(user, PERMISSIONS.DASHBOARD_STATS_VIEW);
 
   useEffect(() => {
     let active = true;
-
-    api
-      .get('/health/live')
-      .then(() => active && setApiStatus('online'))
-      .catch(() => active && setApiStatus('offline'));
-
-    if (canViewStats) {
-      api
-        .get('/admin/dashboard')
-        .then(({ data }) => active && setStats(data.data))
-        .catch(() => active && setStats(null));
+    if (!canViewStats) {
+      setLoading(false);
+      return undefined;
     }
-
+    api
+      .get('/admin/dashboard')
+      .then(({ data }) => {
+        if (active) setStats(data.data);
+      })
+      .catch((err) => {
+        if (active) setError(getApiErrorMessage(err, 'Dashboard data could not be loaded.'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
   }, [canViewStats]);
 
-  const badge =
-    apiStatus === 'online'
-      ? { variant: 'success', label: 'Systems online' }
-      : apiStatus === 'offline'
-        ? { variant: 'danger', label: 'Systems unreachable' }
-        : { variant: 'neutral', label: 'Checking systems' };
+  const summary = stats?.summary || {};
+  const recent = useMemo(() => stats?.recentActivity || [], [stats]);
 
-  const sections = SECTIONS.filter((section) => can(user, section.permission));
+  const activeOrders = summary.activeOrders ?? 0;
+  const pendingReservations = summary.pendingReservations ?? 0;
+  const awaitingReview = summary.menuItemsAwaitingReview ?? 0;
+  const ordersToday = summary.ordersToday ?? 0;
+  const publishedItems = summary.publishedMenuItems ?? 0;
+  const paidRevenue = summary.paidRevenue;
+
+  const quickLinks = [
+    { to: '/admin/orders', label: 'Orders', icon: ClipboardList, permission: PERMISSIONS.ORDERS_VIEW, value: activeOrders, hint: 'Active' },
+    { to: '/admin/reservations', label: 'Reservations', icon: CalendarDays, permission: PERMISSIONS.RESERVATIONS_VIEW, value: pendingReservations, hint: 'Pending' },
+    { to: '/admin/menu-review', label: 'Menu review', icon: ClipboardCheck, permission: PERMISSIONS.MENU_VIEW, value: awaitingReview, hint: 'Awaiting review' },
+    { to: '/admin/catering', label: 'Catering', icon: UtensilsCrossed, permission: PERMISSIONS.EMAILS_VIEW, value: null, hint: 'Requests' },
+  ].filter((item) => !item.permission || can(user, item.permission));
 
   return (
     <div className="space-y-6">
-      <Card className="!bg-cocoa-950 text-cream-50">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cream-100/80">
-              FAB FOODS operations
-            </p>
-            <h2 className="mt-2 font-display text-display-sm font-semibold">{user?.name}</h2>
-            <p className="mt-2 max-w-xl text-sm text-cream-100/80">
-              Delivery and online payments stay unavailable until they are verified and configured.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="ember" className="capitalize">
-              {user?.role}
-            </Badge>
-            <Badge variant={badge.variant} dot>
-              {badge.label}
-            </Badge>
-          </div>
-        </div>
-      </Card>
+      <AdminPageHeader
+        eyebrow="Operations"
+        title="Dashboard"
+        description="Overview of orders, reservations, menu review, and recent operational activity."
+      />
 
-      {canViewStats ? (
-        <Card>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <CardTitle>Today&apos;s numbers</CardTitle>
-              <CardDescription>Current FAB FOODS counts.</CardDescription>
-            </div>
-            {stats ? (
-              <Badge variant="neutral">Paid revenue {formatRwf(stats.summary.paidRevenue)}</Badge>
-            ) : null}
-          </div>
-          {stats ? (
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {STAT_CARDS.map((stat) => (
-                <div key={stat.key} className="rounded-2xl bg-cream-100 p-4">
-                  <p className="text-2xl font-semibold text-cocoa-950">
-                    {stats.summary[stat.key] ?? 0}
-                  </p>
-                  <p className="mt-1 text-sm text-cocoa-600">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-5 text-sm text-cocoa-500">Statistics are unavailable right now.</p>
-          )}
-
-          {stats?.recentActivity?.length ? (
-            <div className="mt-5 border-t border-cocoa-900/10 pt-4">
-              <p className="text-sm font-semibold text-cocoa-800">Recent activity</p>
-              <ul className="mt-2 space-y-2 text-sm text-cocoa-600">
-                {stats.recentActivity.slice(0, 4).map((event) => (
-                  <li key={event.id}>
-                    <span className="font-medium text-cocoa-800">
-                      {event.actorEmail ?? 'System'}
-                    </span>{' '}
-                    {event.summary}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </Card>
+      {!canViewStats ? (
+        <AdminCard>
+          <AdminCardTitle>Dashboard access</AdminCardTitle>
+          <AdminCardDescription>You have admin access, but dashboard statistics are not available for your role.</AdminCardDescription>
+        </AdminCard>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {sections.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className="rounded-2xl border border-cocoa-900/10 bg-white p-5 transition-colors hover:border-ember-500/40 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-cream-200 text-cocoa-700">
-              <item.icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <CardHeader className="mt-4 mb-0">
-              <CardTitle className="text-lg">{item.title}</CardTitle>
-              <CardDescription>{item.copy}</CardDescription>
-            </CardHeader>
-          </Link>
-        ))}
-      </div>
+      {error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div> : null}
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <CardTitle>Service rules</CardTitle>
-            <CardDescription>Current FAB FOODS service rules.</CardDescription>
+      {canViewStats ? (
+        <div className="grid gap-6 xl:grid-cols-12">
+          <div className="space-y-6 xl:col-span-3">
+            <AdminStatCard label="Active orders" value={loading ? '—' : activeOrders} detail="Orders currently in progress" icon={ClipboardList} tone="accent" />
+            <AdminStatCard label="Pending tables" value={loading ? '—' : pendingReservations} detail="Reservations awaiting action" icon={CalendarDays} tone="warning" />
+            <AdminStatCard label="Menu awaiting review" value={loading ? '—' : awaitingReview} detail="Items needing verification/review" icon={ClipboardCheck} tone="neutral" />
           </div>
-          <ShieldCheck className="h-5 w-5 text-cocoa-400" aria-hidden="true" />
+
+          <div className="space-y-6 xl:col-span-6">
+            <AdminCard>
+              <AdminSectionHeader
+                title="Recent activity"
+                description="Latest recorded administrative and operational actions."
+                actions={can(user, PERMISSIONS.AUDIT_VIEW) ? <Link to="/admin/audit" className="text-sm font-medium text-admin-accent hover:text-admin-accentDark">View audit log</Link> : null}
+              />
+              {loading ? (
+                <p className="text-sm text-admin-subtle">Loading activity…</p>
+              ) : recent.length ? (
+                <AdminTableWrap>
+                  <AdminTable>
+                    <AdminThead>
+                      <tr>
+                        <AdminTh>Action</AdminTh>
+                        <AdminTh>Actor</AdminTh>
+                        <AdminTh>When</AdminTh>
+                      </tr>
+                    </AdminThead>
+                    <AdminTbody>
+                      {recent.slice(0, 8).map((event) => (
+                        <tr key={event.id}>
+                          <AdminTd>
+                            <p className="font-medium text-admin-text">{event.summary || event.action}</p>
+                            <p className="mt-0.5 text-xs text-admin-subtle">{event.action}</p>
+                          </AdminTd>
+                          <AdminTd className="text-admin-subtle">{event.actorEmail || 'System'}</AdminTd>
+                          <AdminTd className="text-admin-subtle">
+                            {event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}
+                          </AdminTd>
+                        </tr>
+                      ))}
+                    </AdminTbody>
+                  </AdminTable>
+                </AdminTableWrap>
+              ) : (
+                <AdminEmptyState icon={Activity} title="No recent activity" description="Operational actions will appear here as staff use the admin." />
+              )}
+            </AdminCard>
+          </div>
+
+          <div className="space-y-6 xl:col-span-3">
+            <AdminCard>
+              <AdminCardHeader>
+                <div>
+                  <AdminCardTitle>Order overview</AdminCardTitle>
+                  <AdminCardDescription>Current order snapshot.</AdminCardDescription>
+                </div>
+                <ShoppingBag className="h-5 w-5 text-admin-faint" aria-hidden="true" />
+              </AdminCardHeader>
+              <div className="space-y-4">
+                <div className="rounded-xl bg-admin-muted/60 p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-admin-subtle">Orders today</p>
+                  <p className="mt-2 text-2xl font-semibold text-admin-text">{loading ? '—' : ordersToday}</p>
+                </div>
+                <div className="rounded-xl bg-admin-muted/60 p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-admin-subtle">Paid revenue</p>
+                  <p className="mt-2 text-2xl font-semibold text-admin-text">{loading ? '—' : typeof paidRevenue === 'number' ? formatRwf(paidRevenue) : '—'}</p>
+                  <p className="mt-1 text-xs text-admin-subtle">Recorded paid order revenue.</p>
+                </div>
+              </div>
+            </AdminCard>
+
+            <AdminCard>
+              <AdminCardHeader>
+                <div>
+                  <AdminCardTitle>Operations summary</AdminCardTitle>
+                  <AdminCardDescription>Key areas needing attention.</AdminCardDescription>
+                </div>
+              </AdminCardHeader>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-xl border border-admin-border p-3">
+                  <div><p className="text-sm font-medium text-admin-text">Published menu items</p><p className="text-xs text-admin-subtle">Live on public menu</p></div>
+                  <span className="text-sm font-semibold text-admin-text">{loading ? '—' : publishedItems}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-admin-border p-3">
+                  <div><p className="text-sm font-medium text-admin-text">Reservations pending</p><p className="text-xs text-admin-subtle">Need staff response</p></div>
+                  <span className="text-sm font-semibold text-admin-text">{loading ? '—' : pendingReservations}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-admin-border p-3">
+                  <div><p className="text-sm font-medium text-admin-text">Menu review queue</p><p className="text-xs text-admin-subtle">Verification required</p></div>
+                  <span className="text-sm font-semibold text-admin-text">{loading ? '—' : awaitingReview}</span>
+                </div>
+              </div>
+            </AdminCard>
+
+            <AdminCard>
+              <AdminCardTitle>Quick access</AdminCardTitle>
+              <AdminCardDescription>Jump to authorized admin areas.</AdminCardDescription>
+              <div className="mt-4 space-y-2">
+                {quickLinks.map((item) => (
+                  <Link key={item.to} to={item.to} className="flex items-center justify-between rounded-xl border border-admin-border px-3 py-2.5 text-sm hover:bg-admin-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent">
+                    <span className="flex items-center gap-2 font-medium text-admin-text"><item.icon className="h-4 w-4 text-admin-subtle" aria-hidden="true" />{item.label}</span>
+                    <span className="flex items-center gap-2 text-admin-subtle">
+                      {item.value !== null ? <span className="text-xs font-medium">{item.value} {item.hint}</span> : <span className="text-xs">{item.hint}</span>}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </AdminCard>
+          </div>
         </div>
-        <div className="mt-5 grid gap-3 text-sm text-cocoa-600 sm:grid-cols-2">
-          <p className="flex items-start gap-2">
-            <UtensilsCrossed
-              className="mt-0.5 h-4 w-4 shrink-0 text-cocoa-400"
-              aria-hidden="true"
-            />
-            Pause new orders without hiding the menu.
-          </p>
-          <p className="flex items-start gap-2">
-            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-cocoa-400" aria-hidden="true" />
-            Table requests need staff approval.
-          </p>
-          <p className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cocoa-400" aria-hidden="true" />
-            Contact details and hours stay hidden until approved.
-          </p>
-          <p className="flex items-start gap-2">
-            <Activity className="mt-0.5 h-4 w-4 shrink-0 text-cocoa-400" aria-hidden="true" />
-            Delivery and online payments need verified setup.
-          </p>
-        </div>
-      </Card>
+      ) : null}
     </div>
   );
 }

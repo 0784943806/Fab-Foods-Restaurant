@@ -149,7 +149,7 @@ describe('authentication requests', () => {
     ]);
   });
 
-  it('attempts at most one refresh for the guest auth probe', async () => {
+  it('does not attempt a refresh for the guest auth probe', async () => {
     document.cookie = 'ff_csrf=cookie-token; Path=/';
     const adapter = vi.fn(async (config) => {
       throw httpError(401, { error: { code: 'UNAUTHENTICATED' } }, config);
@@ -157,7 +157,7 @@ describe('authentication requests', () => {
     api.defaults.adapter = adapter;
 
     await expect(api.get('/auth/me')).rejects.toMatchObject({ response: { status: 401 } });
-    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual(['/auth/me', '/auth/refresh']);
+    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual(['/auth/me']);
   });
 });
 

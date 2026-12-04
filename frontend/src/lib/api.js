@@ -6,6 +6,7 @@ const UNSAFE_METHODS = new Set(['post', 'put', 'patch', 'delete']);
 const NO_REFRESH_PATHS = [
   '/auth/login',
   '/auth/register',
+  '/auth/me',
   '/auth/refresh',
   '/auth/logout',
   '/invitations/accept',

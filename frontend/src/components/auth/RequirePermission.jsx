@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+﻿import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { canAll } from '../../lib/permissions.js';
 import { FullPageSpinner } from '../ui/Spinner.jsx';
@@ -9,7 +9,7 @@ export function RequirePermission({ permissions = [], children }) {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-dvh bg-cream-100">
+      <div className="admin-ui min-h-dvh bg-admin-bg">
         <FullPageSpinner label="Checking your permissions" />
       </div>
     );

@@ -184,15 +184,15 @@ export function ReservationsPage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-cocoa-950 text-cream-50">
+      <section className="relative isolate overflow-hidden bg-cocoa-950 text-cream-50 min-h-[340px] sm:min-h-[400px] lg:min-h-[460px]">
         <img
           src={RESERVATION_IMAGE}
           alt="Representative stock photograph of a coffee drink"
           {...HIGH_PRIORITY_IMAGE_PROPS}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-40"
+          className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-cocoa-950/95 via-cocoa-950/75 to-cocoa-950/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-cocoa-950/40 via-cocoa-950/20 to-cocoa-950/0" />
         <div className="relative mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
           <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-ember-300">
             Reservations

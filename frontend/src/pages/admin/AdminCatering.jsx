@@ -1,22 +1,14 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
-import Card, { CardDescription } from '../../components/ui/Card.jsx';
-import EmptyState from '../../components/ui/EmptyState.jsx';
 import Field from '../../components/ui/Field.jsx';
 import Select from '../../components/ui/Select.jsx';
 import { getApiErrorMessage } from '../../lib/api.js';
 import { getAdminCateringRequests } from '../../services/adminApi.js';
+import { AdminCard, AdminEmptyState, AdminFilterBar, AdminPageHeader, AdminStatusBadge, AdminTable, AdminTableWrap, AdminTbody, AdminTd, AdminTh, AdminThead } from '../../components/admin/ui/index.js';
 
 const STATUSES = ['', 'new', 'read', 'resolved'];
-const EVENT_TYPES = {
-  corporate: 'Corporate event',
-  private: 'Private celebration',
-  wedding: 'Wedding',
-  community: 'Community gathering',
-  other: 'Other',
-};
+const EVENT_TYPES = { corporate: 'Corporate event', private: 'Private celebration', wedding: 'Wedding', community: 'Community gathering', other: 'Other' };
 
 export function AdminCatering() {
   const [status, setStatus] = useState('');
@@ -25,101 +17,63 @@ export function AdminCatering() {
   const [error, setError] = useState('');
 
   async function load() {
-    setLoading(true);
-    setError('');
+    setLoading(true); setError('');
     try {
       const result = await getAdminCateringRequests(status ? { status } : {});
       setRequests(result.requests);
-    } catch (loadError) {
-      setError(getApiErrorMessage(loadError, 'Catering requests could not be loaded.'));
-    } finally {
-      setLoading(false);
-    }
+    } catch (loadError) { setError(getApiErrorMessage(loadError, 'Catering requests could not be loaded.')); }
+    finally { setLoading(false); }
   }
 
-  useEffect(() => {
-    load();
-  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl font-semibold text-cocoa-950">Catering requests</h2>
-          <CardDescription>
-            Guest catering enquiries. Contact details are visible to staff only.
-          </CardDescription>
-        </div>
-        <Button variant="secondary" onClick={load} disabled={loading}>
-          <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-          Refresh
-        </Button>
-      </div>
+      <AdminPageHeader
+        title="Catering requests"
+        description="Guest catering enquiries. Contact details are visible to staff only."
+        actions={<Button variant="secondary" className="!rounded-xl !border-admin-border !bg-white !text-admin-text hover:!bg-admin-muted" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh</Button>}
+      />
 
-      <Card>
-        <Field label="Status" className="w-56">
-          <Select value={status} onChange={(event) => setStatus(event.target.value)}>
-            {STATUSES.map((entry) => (
-              <option key={entry} value={entry}>
-                {entry ? entry : 'All requests'}
-              </option>
-            ))}
-          </Select>
-        </Field>
+      <AdminCard>
+        <AdminFilterBar className="mb-4">
+          <Field label="Status" className="w-full sm:w-52">
+            <Select value={status} onChange={(event) => setStatus(event.target.value)} className="!rounded-xl !border-admin-border focus:!border-admin-accent focus:!ring-admin-accentRing">
+              {STATUSES.map((entry) => <option key={entry} value={entry}>{entry || 'All requests'}</option>)}
+            </Select>
+          </Field>
+        </AdminFilterBar>
 
-        {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
 
-        <div className="mt-5 overflow-x-auto">
-          {loading ? (
-            <p className="py-6 text-sm text-cocoa-600">Loading catering requests…</p>
-          ) : requests.length === 0 ? (
-            <EmptyState
-              title="No catering requests"
-              description="Guest catering enquiries will appear here."
-            />
-          ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-cocoa-500">
-                <tr>
-                  <th className="py-2">Guest</th>
-                  <th className="py-2">Event</th>
-                  <th className="py-2">Guests</th>
-                  <th className="py-2">Date</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">Received</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cocoa-900/10">
-                {requests.map((request) => (
-                  <tr key={request.id} className="align-top">
-                    <td className="py-3 pr-4">
-                      <p className="font-semibold text-cocoa-950">{request.name}</p>
-                      <p className="text-xs text-cocoa-500">{request.email}</p>
-                      {request.phone ? (
-                        <p className="text-xs text-cocoa-500">{request.phone}</p>
-                      ) : null}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <p>{EVENT_TYPES[request.eventType] ?? request.eventType}</p>
-                      <p className="text-xs text-cocoa-500">
-                        {request.location || 'Location pending'}
-                      </p>
-                    </td>
-                    <td className="py-3 pr-4">{request.guestCount}</td>
-                    <td className="py-3 pr-4">{request.eventDate || 'Flexible'}</td>
-                    <td className="py-3 pr-4">
-                      <Badge variant="neutral">{request.status}</Badge>
-                    </td>
-                    <td className="py-3 text-xs text-cocoa-500">
-                      {new Date(request.createdAt).toLocaleDateString('en-GB')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {loading ? <p className="py-6 text-sm text-admin-subtle">Loading catering requests…</p>
+          : requests.length === 0 ? <AdminEmptyState title="No catering requests" description="Guest catering enquiries will appear here." />
+          : (
+            <AdminTableWrap>
+              <AdminTable>
+                <AdminThead>
+                  <tr><AdminTh>Guest</AdminTh><AdminTh>Event</AdminTh><AdminTh>Guests</AdminTh><AdminTh>Date</AdminTh><AdminTh>Status</AdminTh><AdminTh>Received</AdminTh></tr>
+                </AdminThead>
+                <AdminTbody>
+                  {requests.map((request) => (
+                    <tr key={request.id}>
+                      <AdminTd>
+                        <p className="font-semibold text-admin-text">{request.name}</p>
+                        <p className="text-xs text-admin-subtle">{request.email}</p>
+                        {request.phone ? <p className="text-xs text-admin-subtle">{request.phone}</p> : null}
+                      </AdminTd>
+                      <AdminTd><p>{EVENT_TYPES[request.eventType] ?? request.eventType}</p><p className="text-xs text-admin-subtle">{request.location || 'Location pending'}</p></AdminTd>
+                      <AdminTd>{request.guestCount}</AdminTd>
+                      <AdminTd>{request.eventDate || 'Flexible'}</AdminTd>
+                      <AdminTd><AdminStatusBadge status={request.status} /></AdminTd>
+                      <AdminTd className="text-xs text-admin-subtle">{new Date(request.createdAt).toLocaleDateString('en-GB')}</AdminTd>
+                    </tr>
+                  ))}
+                </AdminTbody>
+              </AdminTable>
+            </AdminTableWrap>
           )}
-        </div>
-      </Card>
+      </AdminCard>
     </div>
   );
 }

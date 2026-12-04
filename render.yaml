@@ -1,0 +1,47 @@
+# Render Blueprint for the FAB FOODS frontend and API.
+# Set MONGODB_URI in the Render Dashboard to a reachable MongoDB Atlas URI.
+services:
+  - type: web
+    name: fab-foods-restaurant-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start -w backend
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        value: https://fab-foods-restaurant-web.onrender.com
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_PEPPER
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: ALLOW_ADMIN_BOOTSTRAP
+        value: "false"
+      - key: PAYMENT_PROVIDER
+        value: disabled
+      - key: EMAIL_DELIVERY_ENABLED
+        value: "false"
+
+  - type: web
+    name: fab-foods-restaurant-web
+    runtime: static
+    buildCommand: npm ci && npm run build -w frontend
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://fab-foods-restaurant-api.onrender.com/api/v1
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

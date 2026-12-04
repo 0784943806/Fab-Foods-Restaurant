@@ -25,12 +25,12 @@ const mongo = await MongoMemoryServer.create();
 process.env.MONGODB_URI = mongo.getUri('fabs_demo');
 
 const bcrypt = await import('bcrypt');
-const { connectToDatabase } = await import('../server/src/config/db.js');
-const { seedMenu } = await import('../server/scripts/seedMenu.js');
-const { default: MenuItem } = await import('../server/src/models/MenuItem.js');
-const { default: User } = await import('../server/src/models/User.js');
-const { default: RestaurantSettings } = await import('../server/src/models/RestaurantSettings.js');
-const { default: app } = await import('../server/src/app.js');
+const { connectToDatabase } = await import('../backend/src/config/db.js');
+const { seedMenu } = await import('../backend/scripts/seedMenu.js');
+const { default: MenuItem } = await import('../backend/src/models/MenuItem.js');
+const { default: User } = await import('../backend/src/models/User.js');
+const { default: RestaurantSettings } = await import('../backend/src/models/RestaurantSettings.js');
+const { default: app } = await import('../backend/src/app.js');
 
 await connectToDatabase();
 await seedMenu({ allowUnverified: true });

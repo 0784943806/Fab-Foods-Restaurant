@@ -274,7 +274,7 @@ for active nav and primary actions. Dense 14 px tables, no serif except page tit
 
 ## 10. Token implementation
 
-Single source of truth in `client/tailwind.config.js` (`theme.extend.colors`, `fontFamily`,
+Single source of truth in `frontend/tailwind.config.js` (`theme.extend.colors`, `fontFamily`,
 `boxShadow`, `borderRadius`, `keyframes`) plus CSS variables in `src/styles/tokens.css` for
 runtime theming of the admin surface. Tailwind classes only in components; no ad-hoc hex values
 outside the token file (lint rule via `eslint-plugin-tailwindcss` later).

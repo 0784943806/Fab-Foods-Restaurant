@@ -1,10 +1,12 @@
 # FAB FOODS
 
 Restaurant and coffee platform for FAB FOODS, Kigali. This repository is a
-two-package npm workspace:
+two-package npm workspace. Application code is organized under:
 
-- `server/` — Node.js, Express 4, MongoDB (Mongoose), cookie-based JWT auth.
-- `client/` — React 18, Vite 7, Tailwind CSS 3, React Router 7.
+- `backend/` — Node.js, Express 4, MongoDB (Mongoose), cookie-based JWT auth.
+- `frontend/` — React 18, Vite 7, Tailwind CSS 3, React Router 7.
+
+Shared configuration, documentation, and QA tooling remain at the repository root.
 
 Phase 0 planning lives in `docs/`. Phase 1 delivers the foundation: authentication,
 RBAC, security middleware, design tokens, accessible UI primitives, public/admin
@@ -80,7 +82,7 @@ npm run seed:menu -- --allow-unverified
 ```
 
 The flag acknowledges that every entry still needs business review. The active manifest is
-`server/src/scripts/data/menu.pdf.manifest.js`: 19 categories, 111 products, 7 add-ons and 24 review
+`backend/src/scripts/data/menu.pdf.manifest.js`: 19 categories, 111 products, 7 add-ons and 24 review
 flags. The seed is create-only by slug, preserves existing admin edits, and does not claim
 verification. `--reset` is development-only. A database already seeded from the Stage 1 brief
 manifest needs a development reset or a migration.

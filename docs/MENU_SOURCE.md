@@ -1,8 +1,8 @@
 # FAB FOODS — Menu Source Register
 
 > **Update 2026-11-14:** The PDF-sourced schema and seed are implemented. This brief register and
-> `server/src/scripts/data/menu.manifest.js` are **historical only**. The active source is
-> `server/src/scripts/data/menu.pdf.manifest.js`, with reconciliation in
+> `backend/src/scripts/data/menu.manifest.js` are **historical only**. The active source is
+> `backend/src/scripts/data/menu.pdf.manifest.js`, with reconciliation in
 > `docs/MENU_PDF_RECONCILIATION.md`. Every entry still needs business review; do not seed the brief
 > manifest.
 
@@ -170,12 +170,12 @@ explain the Stage 1 database.
 
 | Artifact | Path |
 | --- | --- |
-| Stage 1 manifest | `server/src/scripts/data/menu.manifest.js` |
-| Active manifest | `server/src/scripts/data/menu.pdf.manifest.js` |
-| Manifest validation | `server/src/validators/menu.validator.js` |
-| Seed builder | `server/src/services/menuSeed.service.js` |
-| Seed CLI | `server/scripts/seedMenu.js` |
-| Seed tests | `server/tests/menu.test.js` |
+| Stage 1 manifest | `backend/src/scripts/data/menu.manifest.js` |
+| Active manifest | `backend/src/scripts/data/menu.pdf.manifest.js` |
+| Manifest validation | `backend/src/validators/menu.validator.js` |
+| Seed builder | `backend/src/services/menuSeed.service.js` |
+| Seed CLI | `backend/scripts/seedMenu.js` |
+| Seed tests | `backend/tests/menu.test.js` |
 
 ### Count relationship
 
@@ -235,7 +235,7 @@ is idempotent and does not overwrite existing admin edits.
 ## 12. PDF reconciliation and current implementation
 
 The two PDFs are preserved in `docs/source-menus/` and transcribed into
-`server/src/scripts/data/menu.pdf.manifest.js`. The manifest is the active seed source.
+`backend/src/scripts/data/menu.pdf.manifest.js`. The manifest is the active seed source.
 
 | Measure | Count |
 | --- | ---: |

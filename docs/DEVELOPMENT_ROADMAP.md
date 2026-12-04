@@ -66,7 +66,7 @@ pages are created to "look complete".
 ### Tasks
 
 **1. Workspace**
-1. Root `package.json` with npm workspaces (`client`, `server`), scripts `dev`, `dev:client`,
+1. Root `package.json` with npm workspaces (`frontend`, `backend`), scripts `dev`, `dev:client`,
    `dev:server`, `lint`, `format`, `test`.
 2. `.gitignore` (node_modules, .env, dist, coverage), `.editorconfig`, `.nvmrc`,
    `README.md` skeleton, `docs/` retained.
@@ -74,7 +74,7 @@ pages are created to "look complete".
    including `MONGODB_URI`, `JWT_*`, `COOKIE_*`, `CLIENT_ORIGIN`, Cloudinary, Brevo, and payment
    provider placeholders marked "required only when activating".
 
-**2. Server foundation** (`server/src/`)
+**2. Server foundation** (`backend/src/`)
 4. `app.js` + `server.js`: helmet, CORS allowlist, JSON limit, cookie parser, request id,
    rate limiter, mongo sanitisation, `hpp`, 404 + central error handler.
 5. `config/`: `env.js` (validated, fail-fast), `db.js`, `constants.js` (roles, order statuses,
@@ -88,7 +88,7 @@ pages are created to "look complete".
 11. `services/payments/providerContract.js` — documented adapter interface (initiate, verify,
     parseWebhook, refund) with no provider implementation, so later work cannot drift.
 
-**3. Client foundation** (`client/src/`)
+**3. Client foundation** (`frontend/src/`)
 12. Vite + React + Tailwind + React Router + Axios instance with credentials and error
     normalisation.
 13. `styles/tokens.css` + `tailwind.config.js` implementing the design tokens (cocoa, cream,
@@ -118,7 +118,7 @@ pages are created to "look complete".
 ```
 package.json  .gitignore  .editorconfig  .nvmrc  README.md  .env.example
 
-server/src/
+backend/src/
   server.js  app.js
   config/{env.js,db.js,constants.js}
   middleware/{auth.js,csrf.js,error.js,notFound.js,rateLimit.js,validate.js}
@@ -128,9 +128,9 @@ server/src/
   services/{auth.service.js,payments/providerContract.js}
   validators/auth.validator.js
   utils/{ApiError.js,asyncHandler.js,response.js,logger.js,formatRWF.js}
-server/tests/{health.test.js,auth.test.js,rbac.test.js}
+backend/tests/{health.test.js,auth.test.js,rbac.test.js}
 
-client/src/
+frontend/src/
   main.jsx  App.jsx  router.jsx
   styles/{tokens.css,globals.css}
   lib/axios.js
@@ -142,7 +142,7 @@ client/src/
   pages/admin/AdminLogin.jsx
   context/AuthContext.jsx
   hooks/useAuth.js
-client/tests/{primitives.test.jsx,drawer.test.jsx}
+frontend/tests/{primitives.test.jsx,drawer.test.jsx}
 ```
 
 Anything not in this manifest belongs to a later phase.

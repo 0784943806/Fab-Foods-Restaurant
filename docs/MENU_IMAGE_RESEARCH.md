@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Record one researched, freely licensed representative menu image candidate for each of the 111 products in `server/src/scripts/data/menu.pdf.manifest.js`. The machine-readable result is `server/src/scripts/data/menu-images.manifest.js`. The 101 sourced images are illustrative stock photography, not photographs of FAB FOODS dishes, and are downloaded as WebP assets under `client/public/images/menu/` by `npm.cmd run images:menu`; the manifest and assets have not been seeded into MongoDB or published.
+Record one researched, freely licensed representative menu image candidate for each of the 111 products in `backend/src/scripts/data/menu.pdf.manifest.js`. The machine-readable result is `backend/src/scripts/data/menu-images.manifest.js`. The 101 sourced images are illustrative stock photography, not photographs of FAB FOODS dishes, and are downloaded as WebP assets under `frontend/public/images/menu/` by `npm.cmd run images:menu`; the manifest and assets have not been seeded into MongoDB or published.
 
 ## License
 

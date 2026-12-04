@@ -3,7 +3,7 @@
 **Status:** schema implemented; business review still required. **Date:** 2026-11-14.
 
 This report reconciles the two source PDFs against the Stage 1 provisional menu. The active seed
-manifest is `server/src/scripts/data/menu.pdf.manifest.js`; the Stage 1 brief manifest is retained
+manifest is `backend/src/scripts/data/menu.pdf.manifest.js`; the Stage 1 brief manifest is retained
 for historical comparison only. Every item remains `needsReview: true` and `verified: false`.
 
 ## 1. Source documents
@@ -135,7 +135,7 @@ Definitions:
 
 `MenuItem.price` remains required. When `sizeOptions` are present it must equal the lowest size
 price and is only a starting/list price. Order pricing must use
-`server/src/services/menuPricing.service.js`, which reads the selected size, serving deltas and
+`backend/src/services/menuPricing.service.js`, which reads the selected size, serving deltas and
 paid add-ons from server-owned data and ignores any client-supplied price.
 
 ### 6.1 Stored examples
@@ -244,7 +244,7 @@ because list/detail pages need a starting price and the approved direction kept 
 
 - Active seed: 19 categories, 111 products, 7 add-ons, 118 modeled records, 121 priced lines.
 - Stage 1 seed: 11 categories, 50 products, no drinks. It is superseded.
-- `server/scripts/seedMenu.js` now imports the PDF manifest.
+- `backend/scripts/seedMenu.js` now imports the PDF manifest.
 - Normal seeding remains create-only by slug: it preserves existing admin edits and does not
   overwrite existing rows. A database already seeded from the Stage 1 manifest needs a development
   reset or a migration to receive the PDF fields and drink categories.
@@ -255,7 +255,7 @@ because list/detail pages need a starting price and the approved direction kept 
 ## 8. Review list
 
 All 24 entries are open. The machine-readable list is `reviewList` in
-`server/src/scripts/data/menu.pdf.manifest.js`.
+`backend/src/scripts/data/menu.pdf.manifest.js`.
 
 | #  | Page | Item                                       | Issue                                                                 | Handling                                                              |
 | -- | ---: | ------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------- |

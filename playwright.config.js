@@ -32,7 +32,7 @@ export default defineConfig({
     },
     {
       command: `node ../node_modules/vite/bin/vite.js --host localhost --port ${e2eWebPort}`,
-      cwd: './client',
+      cwd: './frontend',
       url: e2eClientOrigin,
       env: {
         API_PROXY_TARGET: qaApiOrigin,

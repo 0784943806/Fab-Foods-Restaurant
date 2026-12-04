@@ -27,7 +27,7 @@ test-results/
 playwright-report/
 blob-report/
 
-server/uploads/
-server/tmp/
-server/.cache/
+backend/uploads/
+backend/tmp/
+backend/.cache/
 mongodb-binaries/

@@ -51,7 +51,7 @@ on the matching `PaymentTransaction` for deduplication. No online order or payme
 - Slugs: lowercase kebab, unique sparse index, generated from name, editable by admin.
 - References: `ObjectId` + `ref`; denormalise the minimum needed for historical accuracy
   (order line snapshots), never denormalise mutable price data into orders.
-- Enums: TypeScript-free JSDoc constants in `server/src/config/constants.js`, validated in schema.
+- Enums: TypeScript-free JSDoc constants in `backend/src/config/constants.js`, validated in schema.
 - Timezone: business runs `Africa/Kigali`. Reservation `date` stored as `YYYY-MM-DD` string and
   `time` as `HH:mm` string; `startAt` (UTC Date) is derived and stored for sorting/querying.
 - Text search: Stage 2 uses a case-insensitive regex over menu item `name`, `description` and
@@ -436,7 +436,7 @@ and audit-log workflows remain planned.
 ## 5. Menu verification and seed data strategy
 
 **Decision:** the two source PDFs are now the active menu source. `seedMenu.js` reads
-`server/src/scripts/data/menu.pdf.manifest.js` (status
+`backend/src/scripts/data/menu.pdf.manifest.js` (status
 `pdf-sourced-awaiting-business-review`). **Every seeded entry is created with
 `needsReview: true`, `verified: false`, `dataSource: "pdf"`.** Descriptions, ingredients,
 allergens and claims are not invented. No item is deleted or invented to force a count.

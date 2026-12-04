@@ -7,7 +7,7 @@ subsets documented in §0 and §0.1. Endpoints in later sections are planned and
 
 ## 0. Implemented in Phase 2 Stage 2
 
-These endpoints are live and covered by `server/tests/public.test.js`:
+These endpoints are live and covered by `backend/tests/public.test.js`:
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ in §0.1; the remaining items stay deferred.
 
 ## 0.1 Implemented in Phase 2 Stage 3
 
-These endpoints are live and covered by `server/tests/stage3.test.js`:
+These endpoints are live and covered by `backend/tests/stage3.test.js`:
 
 | Method | Path | Notes |
 | --- | --- | --- |

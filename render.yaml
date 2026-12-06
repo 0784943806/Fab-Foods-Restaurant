@@ -52,9 +52,14 @@ services:
     buildCommand: npm ci && npm run build -w frontend
     staticPublishPath: frontend/dist
     envVars:
+      # Same-origin API path. Render rewrites /api/* to the backend service so
+      # auth/CSRF cookies remain first-party (avoids cross-site cookie blocking).
       - key: VITE_API_URL
-        value: https://fab-foods-restaurant-api.onrender.com/api/v1
+        value: /api/v1
     routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://fab-foods-restaurant-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html

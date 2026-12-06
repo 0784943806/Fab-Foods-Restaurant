@@ -49,10 +49,21 @@ describe('API configuration', () => {
     expect(resolveApiBaseUrl('/api/v1', 'demo')).toBe('/api/v1');
   });
 
-  it('preserves configured API URLs outside demo mode', () => {
-    expect(resolveApiBaseUrl('https://api.example.com/api/v1/', 'production')).toBe(
-      'https://api.example.com/api/v1',
+  it('uses a same-origin relative API base in production to keep CSRF cookies first-party', () => {
+    expect(resolveApiBaseUrl('https://fab-foods-restaurant-api.onrender.com/api/v1/', 'production')).toBe('/api/v1');
+    expect(resolveApiBaseUrl('https://api.example.com/api/v1/', 'production', 'https://app.example.com')).toBe('/api/v1');
+    expect(resolveApiBaseUrl('http://localhost:5000/api/v1/', 'production')).toBe('/api/v1');
+  });
+
+  it('keeps an absolute API URL only when it is verified same-origin in production', () => {
+    expect(resolveApiBaseUrl('https://app.example.com/api/v1/', 'production', 'https://app.example.com')).toBe(
+      'https://app.example.com/api/v1',
     );
+  });
+
+  it('keeps localhost API URLs working in development mode', () => {
+    expect(resolveApiBaseUrl('http://localhost:5000/api/v1/', 'development')).toBe('http://localhost:5000/api/v1');
+    expect(resolveApiBaseUrl('http://127.0.0.1:5000/api/v1/', 'development')).toBe('http://127.0.0.1:5000/api/v1');
   });
 
   it('uses the configured base URL with credentials enabled', () => {

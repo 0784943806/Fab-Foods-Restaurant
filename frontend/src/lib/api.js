@@ -23,10 +23,27 @@ const STATUS_MESSAGES = {
   504: 'The service took too long to respond. Please try again.',
 };
 
-export function resolveApiBaseUrl(value, mode = import.meta.env.MODE) {
-  const trimmed = typeof value === 'string' ? value.trim() : '';
+export function resolveApiBaseUrl(value, mode = import.meta.env.MODE, browserOrigin = '') {
+  const trimmed = typeof value === 'string' ? value.trim().replace(/\/+$/, '') : '';
   if (mode === 'demo') return DEFAULT_API_BASE_URL;
-  return trimmed.replace(/\/+$/, '') || DEFAULT_API_BASE_URL;
+  if (!trimmed) return DEFAULT_API_BASE_URL;
+
+  // Production safety: reject absolute API URLs unless verified same-origin.
+  // Cross-origin or unverified absolute URLs can break first-party CSRF cookies.
+  if (/^https?:\/\//i.test(trimmed)) {
+    if (mode === 'production') {
+      const origin = browserOrigin || (typeof window !== 'undefined' ? window.location?.origin : '');
+      try {
+        if (origin && new URL(trimmed).origin === origin) return trimmed;
+      } catch {
+        // fall through to safe fallback
+      }
+      return DEFAULT_API_BASE_URL;
+    }
+    return trimmed;
+  }
+
+  return trimmed;
 }
 
 export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL, import.meta.env.MODE);

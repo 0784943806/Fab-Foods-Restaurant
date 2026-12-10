@@ -21,7 +21,7 @@ export function MenuItemCard({ item }) {
   }
 
   return (
-    <article className="flex h-full flex-col justify-between border-b border-cocoa-900/10 bg-white px-4 py-5 sm:px-5">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-cocoa-900/10 bg-white px-4 py-5 sm:px-5">
       <div className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
         <div className="min-w-0">
           <p className="text-[10px] font-medium text-cocoa-500 tracking-tight">

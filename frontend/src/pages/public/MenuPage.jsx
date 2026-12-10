@@ -358,19 +358,21 @@ export function MenuPage() {
             className="mt-6"
           />
         ) : (
-          <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-x-12">
-            {groupedItems.map((group) => (
-              <section key={group.key} id={`menu-category-${group.key}`} className="min-w-0">
-                <h2 className="border-b border-cocoa-900/15 pb-2 font-display text-2xl font-semibold text-cocoa-950">
-                  {group.name}
-                </h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                  {group.items.map((item) => (
-                    <MenuItemCard key={item.id} item={item} />
-                  ))}
-                </div>
-              </section>
-            ))}
+          <div className="mt-8 rounded-2xl border border-cocoa-900/10 bg-cream-50 p-4 sm:p-6 lg:p-8">
+            <div className="grid gap-8 lg:grid-cols-2 lg:gap-x-10">
+              {groupedItems.map((group) => (
+                <section key={group.key} id={`menu-category-${group.key}`} className="min-w-0">
+                  <h2 className="border-b border-cocoa-900/15 pb-2 font-display text-2xl font-semibold text-cocoa-950">
+                    {group.name}
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    {group.items.map((item) => (
+                      <MenuItemCard key={item.id} item={item} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
           </div>
         )}
 

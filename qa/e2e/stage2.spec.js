@@ -162,7 +162,7 @@ test.describe('public pages', () => {
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Your account' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Admin sign in' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Admin sign in' })).toHaveCount(0);
   });
 
   test('public navigation has no customer sign-in or registration entry point', async ({
@@ -178,9 +178,9 @@ test.describe('public pages', () => {
       page.locator('footer').getByRole('link', { name: 'Sign in', exact: true }),
     ).toHaveCount(0);
     await expect(page.locator('footer').getByRole('link', { name: 'Your account' })).toHaveCount(0);
-    await expect(
-      page.locator('footer').getByRole('link', { name: 'Admin sign in' }),
-    ).toHaveAttribute('href', '/admin/login');
+    await expect(page.locator('footer').getByRole('link', { name: 'Admin sign in' })).toHaveCount(
+      0,
+    );
 
     await page.getByRole('button', { name: 'Open menu' }).click();
     await expect(page.getByRole('navigation', { name: 'Mobile' }).getByText('Sign in')).toHaveCount(

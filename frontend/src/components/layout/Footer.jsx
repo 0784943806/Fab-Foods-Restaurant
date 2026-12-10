@@ -68,14 +68,6 @@ export function Footer() {
                   Your order
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/admin/login"
-                  className="text-cream-100/50 transition-colors hover:text-cream-50"
-                >
-                  Admin sign in
-                </Link>
-              </li>
             </ul>
           </div>
 

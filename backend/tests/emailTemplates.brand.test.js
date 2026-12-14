@@ -65,6 +65,9 @@ describe('email template branding', () => {
       expect(rendered.html).toContain('max-width:600px');
       expect(rendered.html).toContain('https://cdn.example.com/fab-foods-logo.webp');
       expect(rendered.html).toContain('alt="FAB FOODS"');
+      expect(rendered.html).toContain('width="200"');
+      expect(rendered.html).toContain('height="58"');
+      expect(rendered.html).toContain('width:200px;max-width:100%;height:auto;');
       expect(rendered.text.length).toBeGreaterThan(20);
       expect(rendered.html).not.toContain('localhost');
       expect(rendered.html).not.toContain('src="/');
@@ -78,6 +81,17 @@ describe('email template branding', () => {
     const html = renderEmailTemplate('account_registered', { name: 'User' }).html;
     expect(html).not.toContain('<img');
     expect(html).toContain('FAB FOODS');
+  });
+
+  it('uses the official FAB FOODS logo path from a public base URL', () => {
+    try { env.EMAIL_LOGO_URL = ''; } catch { process.env.EMAIL_LOGO_URL = ''; }
+    try { env.PUBLIC_BASE_URL = 'https://fab-foods-restaurant-web.onrender.com/'; } catch { process.env.PUBLIC_BASE_URL = 'https://fab-foods-restaurant-web.onrender.com/'; }
+    expect(resolveEmailLogoUrl()).toBe('https://fab-foods-restaurant-web.onrender.com/brand/fab-foods-logo.webp');
+    const html = renderEmailTemplate('account_registered', { name: 'User' }).html;
+    expect(html).toContain('https://fab-foods-restaurant-web.onrender.com/brand/fab-foods-logo.webp');
+    expect(html).toContain('width="200"');
+    expect(html).toContain('height="58"');
+    expect(html).not.toContain('localhost');
   });
 
   it('escapes customer-provided HTML', () => {

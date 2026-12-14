@@ -21,11 +21,26 @@ function isLocalhostUrl(value) {
   return /^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?(?:\/|$)/i.test(String(value ?? '').trim());
 }
 
+const EMAIL_LOGO = Object.freeze({
+  srcPath: '/brand/fab-foods-logo.webp',
+  width: 200,
+  height: 58,
+  alt: 'FAB FOODS',
+});
+
+function pickPublicHttpUrl(...values) {
+  for (const value of values) {
+    const candidate = String(value || '').trim().replace(/\/+$/, '');
+    if (isAbsoluteHttpUrl(candidate) && !isLocalhostUrl(candidate)) return candidate;
+  }
+  return '';
+}
+
 export function resolveEmailLogoUrl() {
-  const configured = String(env.EMAIL_LOGO_URL || process.env.EMAIL_LOGO_URL || '').trim();
-  if (isAbsoluteHttpUrl(configured) && !isLocalhostUrl(configured)) return configured;
-  const base = String(env.PUBLIC_BASE_URL || process.env.PUBLIC_BASE_URL || env.clientOrigins?.[0] || '').trim().replace(/\/+$/, '');
-  if (isAbsoluteHttpUrl(base) && !isLocalhostUrl(base)) return `${base}/brand/fab-foods-logo.webp`;
+  const configured = pickPublicHttpUrl(env.EMAIL_LOGO_URL, process.env.EMAIL_LOGO_URL);
+  if (configured) return configured;
+  const base = pickPublicHttpUrl(env.PUBLIC_BASE_URL, process.env.PUBLIC_BASE_URL, env.clientOrigins?.[0]);
+  if (base) return `${base}${EMAIL_LOGO.srcPath}`;
   return '';
 }
 
@@ -96,7 +111,7 @@ function preheader(text) {
 function layout({ title, preview, reference, body, footerNote }) {
   const logoUrl = resolveEmailLogoUrl();
   const logo = logoUrl
-    ? `<img src="${escapeHtml(logoUrl)}" alt="FAB FOODS" width="148" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;height:auto;max-width:148px;" />`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;border-collapse:separate;"><tr><td align="center" style="background:#f7f1e8;padding:10px 16px;border-radius:10px;line-height:0;"><img src="${escapeHtml(logoUrl)}" alt="${EMAIL_LOGO.alt}" width="${EMAIL_LOGO.width}" height="${EMAIL_LOGO.height}" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;width:${EMAIL_LOGO.width}px;max-width:100%;height:auto;color:#2b2118;font-size:16px;font-family:Georgia,'Times New Roman',serif;" /></td></tr></table>`
     : `<div style="font-size:30px;line-height:1;font-weight:700;letter-spacing:2px;color:#f5efe6;font-family:Georgia,'Times New Roman',serif;">FAB FOODS</div>`;
   const ref = reference
     ? `<p style="margin:14px 0 0 0;font-size:12px;line-height:1.5;letter-spacing:1px;text-transform:uppercase;color:#8a6a43;font-weight:700;font-family:Arial,Helvetica,sans-serif;">Reference: ${escapeHtml(reference)}</p>`
